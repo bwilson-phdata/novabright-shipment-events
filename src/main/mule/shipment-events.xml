@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+  <!-- Exemplar: one flow per Atlas Freight Group event type. New event flows copy this pattern. -->
+  <flow name="pickup-event-listener">
+    <http:listener config-ref="shipment-events-listener-config" path="/events/pickup" allowedMethods="POST" doc:name="POST /events/pickup">
+      <http:response statusCode="#[vars.httpStatus default 202]"/>
+      <http:error-response statusCode="#[vars.httpStatus default 500]">
+        <http:body>#[payload]</http:body>
+      </http:error-response>
+    </http:listener>
+    <flow-ref name="pickup-event-flow" doc:name="Handle pickup event"/>
+  </flow>
+
+  <flow name="pickup-event-flow">
+    <logger level="INFO" category="novabright.shipment-events"
+            message='#["pickup event received correlationId=" ++ correlationId ++ " shipmentId=" ++ (payload.shipmentId default "missing")]'
+            doc:name="Log received"/>
+
+    <!-- 1. Validate: every required field must be present. -->
+    <choice doc:name="Required fields present?">
+      <when expression="#[isEmpty(payload.shipmentId) or isEmpty(payload.pickedUpAt) or isEmpty(payload.terminalCode)]">
+        <raise-error type="APP:INVALID_EVENT" description="Pickup event needs shipmentId, pickedUpAt and terminalCode" doc:name="Invalid event"/>
+      </when>
+    </choice>
+
+    <!-- 2. Map: DataWeave lives in its own .dwl file, never inline. -->
+    <ee:transform doc:name="Map to NovaBright status">
+      <ee:message>
+        <ee:set-payload resource="dwl/pickup-to-status.dwl"/>
+      </ee:message>
+    </ee:transform>
+
+    <logger level="INFO" category="novabright.shipment-events"
+            message='#["pickup event mapped correlationId=" ++ correlationId ++ " status=" ++ payload.status]'
+            doc:name="Log mapped"/>
+  </flow>
+</mule>

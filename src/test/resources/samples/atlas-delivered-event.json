@@ -1,0 +1,8 @@
+{
+  "eventType": "DELIVERED",
+  "shipmentId": "AFG-40017",
+  "deliveredAt": "2026-12-03T16:42:00Z",
+  "terminalCode": "ATL-07",
+  "signedBy": "Receiving desk",
+  "proofOfDeliveryUrl": "https://example.com/pod/AFG-40017.pdf"
+}

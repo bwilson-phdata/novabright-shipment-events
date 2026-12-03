@@ -1,0 +1,8 @@
+{
+  "eventType": "PICKUP",
+  "shipmentId": "AFG-40017",
+  "pickedUpAt": "2026-12-01T14:05:00Z",
+  "terminalCode": "MSP-02",
+  "driverId": "D-2291",
+  "pieceCount": 12
+}

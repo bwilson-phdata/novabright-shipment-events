@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+  <munit:config name="pickup-event-flow-test-suite.xml"/>
+
+  <munit:test name="pickup-event-maps-to-picked-up-status" description="A valid pickup event maps to NovaBright PICKED_UP status">
+    <munit:behavior>
+      <munit:set-event doc:name="Atlas pickup event">
+        <munit:payload value="#[readUrl('classpath://samples/atlas-pickup-event.json', 'application/json')]" mediaType="application/json"/>
+      </munit:set-event>
+    </munit:behavior>
+    <munit:execution>
+      <flow-ref name="pickup-event-flow"/>
+    </munit:execution>
+    <munit:validation>
+      <munit-tools:assert-that expression="#[payload.status]" is="#[MunitTools::equalTo('PICKED_UP')]"/>
+      <munit-tools:assert-that expression="#[payload.shipmentId]" is="#[MunitTools::equalTo('AFG-40017')]"/>
+      <munit-tools:assert-that expression="#[payload.location]" is="#[MunitTools::equalTo('MSP-02')]"/>
+      <munit-tools:assert-that expression="#[payload.source]" is="#[MunitTools::equalTo('ATLAS_FREIGHT')]"/>
+    </munit:validation>
+  </munit:test>
+
+  <munit:test name="pickup-event-missing-shipment-id-is-rejected"
+              description="A pickup event without shipmentId raises APP:INVALID_EVENT"
+              expectedErrorType="APP:INVALID_EVENT">
+    <munit:behavior>
+      <munit:set-event doc:name="Pickup event without shipmentId">
+        <munit:payload value='#[output application/json --- { pickedUpAt: "2026-12-01T14:05:00Z", terminalCode: "MSP-02" }]' mediaType="application/json"/>
+      </munit:set-event>
+    </munit:behavior>
+    <munit:execution>
+      <flow-ref name="pickup-event-flow"/>
+    </munit:execution>
+  </munit:test>
+</mule>
