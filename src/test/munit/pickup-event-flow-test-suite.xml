@@ -14,7 +14,7 @@
   <munit:test name="pickup-event-maps-to-picked-up-status" description="A valid pickup event maps to NovaBright PICKED_UP status">
     <munit:behavior>
       <munit:set-event doc:name="Atlas pickup event">
-        <munit:payload value="#[readUrl('classpath://samples/atlas-pickup-event.json', 'application/json')]" mediaType="application/json"/>
+        <munit:payload value="#[output application/json --- readUrl('classpath://samples/atlas-pickup-event.json', 'application/json')]" mediaType="application/json"/>
       </munit:set-event>
     </munit:behavior>
     <munit:execution>

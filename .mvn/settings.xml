@@ -1,0 +1,10 @@
+<settings>
+  <mirrors>
+    <mirror>
+      <id>mulesoft-releases-mirror</id>
+      <name>Redirect unresolvable repository-master.mulesoft.org to repository.mulesoft.org</name>
+      <url>https://repository.mulesoft.org/releases/</url>
+      <mirrorOf>mulesoft-releases</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
